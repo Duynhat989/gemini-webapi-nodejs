@@ -8,7 +8,7 @@ A reverse-engineered Node.js wrapper for the [Google Gemini](https://gemini.goog
 - **Image Support** - Upload and analyze images
 - **System Prompt** - Supports customizing the model's system prompt with Gemini Gems
 - **Asynchronous** - Utilizes async/await for efficient API calls
-- **TypeScript** - Full TypeScript support with type definitions
+- **JavaScript** - Full JavaScript support with JSDoc type definitions
 - **Chat Sessions** - Maintain conversation context across multiple messages
 
 ## Installation
@@ -26,8 +26,8 @@ npm run build
 
 ## Quick Start
 
-```typescript
-import { GeminiClient } from './dist';
+```javascript
+const { GeminiClient } = require('./src');
 
 async function main() {
   // Initialize client with cookies
@@ -50,7 +50,7 @@ main().catch(console.error);
 
 ### Basic Text Generation
 
-```typescript
+```javascript
 const response = await client.generateContent(
   "Explain quantum computing in simple terms"
 );
@@ -59,7 +59,7 @@ console.log(response.text);
 
 ### Image Analysis
 
-```typescript
+```javascript
 const response = await client.generateContent(
   "What's in this image? Describe it in detail.",
   {
@@ -71,7 +71,7 @@ console.log(response.text);
 
 ### Chat Conversations
 
-```typescript
+```javascript
 const chat = client.startChat();
 
 // First message
@@ -85,13 +85,83 @@ console.log(response2.text);
 
 ### Multiple Images
 
-```typescript
+```javascript
 const response = await client.generateContent(
   "Compare these two images. What are the differences?",
   {
     files: ["./image1.jpg", "./image2.png"]
   }
 );
+```
+
+## HTTP API Examples
+
+The server provides a REST API for easy integration. Start the server with `npm start` and use these cURL examples to test the endpoints.
+
+### Health Check
+```bash
+curl http://localhost:3000/health
+```
+
+### Initialize Client
+```bash
+curl -X POST http://localhost:3000/init \
+  -H "Content-Type: application/json" \
+  -d '{
+    "secure1psid": "YOUR_SECURE_1PSID_COOKIE",
+    "secure1psidts": "YOUR_SECURE_1PSIDTS_COOKIE"
+  }'
+```
+
+### Generate Text Content
+```bash
+curl -X POST http://localhost:3000/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Hello! Can you tell me about Node.js?",
+    "model": "gemini-pro",
+    "deepResearch": false
+  }'
+```
+
+### Generate Content with Files
+```bash
+curl -X POST http://localhost:3000/generate-with-files \
+  -F "prompt=What's in this image?" \
+  -F "files=@./path/to/image.jpg" \
+  -F "model=gemini-pro-vision"
+```
+
+### Start Chat Session
+```bash
+curl -X POST http://localhost:3000/chat/start
+```
+
+### Send Chat Message
+```bash
+curl -X POST http://localhost:3000/chat/YOUR_CHAT_ID/message \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "What is the capital of France?",
+    "model": "gemini-pro"
+  }'
+```
+
+### Send Chat Message with Files
+```bash
+curl -X POST http://localhost:3000/chat/YOUR_CHAT_ID/message \
+  -F "prompt=Analyze this image" \
+  -F "files=@./path/to/image.png"
+```
+
+### List Active Chats
+```bash
+curl http://localhost:3000/chats
+```
+
+### End Chat Session
+```bash
+curl -X DELETE http://localhost:3000/chat/YOUR_CHAT_ID
 ```
 
 ## API Reference
@@ -151,6 +221,9 @@ npm run build
 # Run tests
 npm test
 
+# Test API endpoints
+npm run test-api
+
 # Lint code
 npm run lint
 
@@ -158,7 +231,7 @@ npm run lint
 npm run format
 
 # Run demo
-npx ts-node demo.ts
+npm run demo
 ```
 
 ## Error Handling
@@ -172,7 +245,7 @@ The library throws specific error types:
 - `ModelInvalid` - Invalid model specified
 - `GeminiError` - General API errors
 
-```typescript
+```javascript
 try {
   const response = await client.generateContent("Hello!");
   console.log(response.text);
@@ -193,7 +266,7 @@ try {
 2. Create a feature branch
 3. Make your changes
 4. Add tests
-5. Run `npm run build` and `npm test`
+5. Run `npm test`
 6. Submit a pull request
 
 ## License

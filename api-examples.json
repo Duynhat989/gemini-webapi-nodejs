@@ -1,0 +1,78 @@
+{
+  "health": {
+    "method": "GET",
+    "url": "http://localhost:3000/health",
+    "description": "Check server health and client status"
+  },
+  "init": {
+    "method": "POST",
+    "url": "http://localhost:3000/init",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "secure1psid": "YOUR_SECURE_1PSID_COOKIE_HERE",
+      "secure1psidts": "YOUR_SECURE_1PSIDTS_COOKIE_HERE"
+    },
+    "description": "Initialize Gemini client with authentication cookies"
+  },
+  "generate_text": {
+    "method": "POST",
+    "url": "http://localhost:3000/generate",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "prompt": "Hello! Can you explain what Node.js is in one sentence?",
+      "model": "gemini-pro",
+      "deepResearch": false
+    },
+    "description": "Generate text content using Gemini"
+  },
+  "generate_with_files": {
+    "method": "POST",
+    "url": "http://localhost:3000/generate-with-files",
+    "form-data": {
+      "prompt": "What's in this image? Please describe it in detail.",
+      "files": "@path/to/your/image.jpg",
+      "model": "gemini-pro-vision"
+    },
+    "description": "Generate content with image analysis"
+  },
+  "start_chat": {
+    "method": "POST",
+    "url": "http://localhost:3000/chat/start",
+    "description": "Start a new chat session"
+  },
+  "send_message": {
+    "method": "POST",
+    "url": "http://localhost:3000/chat/{chatId}/message",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "prompt": "What are the main benefits of using JavaScript?",
+      "model": "gemini-pro"
+    },
+    "description": "Send a message in an active chat session"
+  },
+  "send_message_with_files": {
+    "method": "POST",
+    "url": "http://localhost:3000/chat/{chatId}/message",
+    "form-data": {
+      "prompt": "Analyze this document and summarize the key points.",
+      "files": "@path/to/document.pdf"
+    },
+    "description": "Send a message with file attachments in chat"
+  },
+  "list_chats": {
+    "method": "GET",
+    "url": "http://localhost:3000/chats",
+    "description": "List all active chat sessions"
+  },
+  "end_chat": {
+    "method": "DELETE",
+    "url": "http://localhost:3000/chat/{chatId}",
+    "description": "End a chat session"
+  }
+}

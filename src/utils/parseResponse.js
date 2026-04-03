@@ -1,12 +1,15 @@
-import { ModelOutput, Candidate } from '../types';
-
-export function parseResponse(responseData: any): ModelOutput {
+/**
+ * Parse Gemini API response
+ * @param {any} responseData
+ * @returns {Object}
+ */
+function parseResponse(responseData) {
   try {
     // Gemini response structure parsing
     // This is simplified - actual implementation would handle the complex response format
 
     let text = '';
-    const candidates: Candidate[] = [];
+    const candidates = [];
 
     if (Array.isArray(responseData)) {
       // Handle array response format
@@ -39,18 +42,17 @@ export function parseResponse(responseData: any): ModelOutput {
       images,
     };
   } catch (error) {
-    const err = error as Error;
-    throw new Error(`Failed to parse response: ${err.message}`);
+    throw new Error(`Failed to parse response: ${error.message}`);
   }
 }
 
-function extractImages(responseData: any): string[] {
-  const images: string[] = [];
+function extractImages(responseData) {
+  const images = [];
 
   try {
     // Look for image URLs in the response
     if (responseData && typeof responseData === 'object') {
-      const extractFromObject = (obj: any) => {
+      const extractFromObject = (obj) => {
         if (Array.isArray(obj)) {
           obj.forEach(item => extractFromObject(item));
         } else if (typeof obj === 'object' && obj !== null) {
@@ -70,7 +72,12 @@ function extractImages(responseData: any): string[] {
   return images;
 }
 
-export function parseStreamChunk(chunk: string): Partial<ModelOutput> | null {
+/**
+ * Parse streaming response chunk
+ * @param {string} chunk
+ * @returns {Object|null}
+ */
+function parseStreamChunk(chunk) {
   try {
     // Parse streaming response chunks
     if (!chunk || chunk.trim() === '') {
@@ -89,3 +96,8 @@ export function parseStreamChunk(chunk: string): Partial<ModelOutput> | null {
     return null;
   }
 }
+
+module.exports = {
+  parseResponse,
+  parseStreamChunk,
+};

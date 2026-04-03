@@ -1,4 +1,4 @@
-import { GeminiClient } from './dist';
+const { GeminiClient } = require('./src');
 
 async function example() {
   // Replace with your actual cookies

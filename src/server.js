@@ -1,9 +1,9 @@
-import express from 'express';
-import multer from 'multer';
-import * as path from 'path';
-import * as fs from 'fs';
-import { GeminiClient, ChatSession } from './client';
-import { ModelOutput } from './types';
+const express = require('express');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const { GeminiClient, ChatSessionImpl } = require('./client');
+const { ModelOutput } = require('./types');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -47,8 +47,8 @@ const upload = multer({
 });
 
 // Global Gemini client instance
-let geminiClient: GeminiClient | null = null;
-let activeChats: Map<string, ChatSession> = new Map();
+let geminiClient = null;
+let activeChats = new Map();
 
 // Initialize Gemini client
 async function initializeGeminiClient() {
@@ -94,11 +94,10 @@ app.post('/init', async (req, res) => {
       message: 'Gemini client initialized successfully'
     });
   } catch (error) {
-    const err = error as Error;
-    console.error('Init error:', err);
+    console.error('Init error:', error);
     res.status(500).json({
       error: 'Failed to initialize Gemini client',
-      details: err.message
+      details: error.message
     });
   }
 });
@@ -126,11 +125,10 @@ app.post('/generate', async (req, res) => {
       data: response
     });
   } catch (error) {
-    const err = error as Error;
-    console.error('Generate error:', err);
+    console.error('Generate error:', error);
     res.status(500).json({
       error: 'Failed to generate content',
-      details: err.message
+      details: error.message
     });
   }
 });
@@ -143,7 +141,7 @@ app.post('/generate-with-files', upload.array('files', 10), async (req, res) => 
     }
 
     const { prompt, model, deepResearch } = req.body;
-    const files = req.files as Express.Multer.File[];
+    const files = req.files;
 
     if (!prompt) {
       return res.status(400).json({ error: 'Prompt is required' });
@@ -171,11 +169,10 @@ app.post('/generate-with-files', upload.array('files', 10), async (req, res) => 
       data: response
     });
   } catch (error) {
-    const err = error as Error;
-    console.error('Generate with files error:', err);
+    console.error('Generate with files error:', error);
 
     // Clean up files on error
-    const files = req.files as Express.Multer.File[];
+    const files = req.files;
     files?.forEach(file => {
       try {
         fs.unlinkSync(file.path);
@@ -186,7 +183,7 @@ app.post('/generate-with-files', upload.array('files', 10), async (req, res) => 
 
     res.status(500).json({
       error: 'Failed to generate content with files',
-      details: err.message
+      details: error.message
     });
   }
 });
@@ -208,11 +205,10 @@ app.post('/chat/start', (req, res) => {
       message: 'Chat session started'
     });
   } catch (error) {
-    const err = error as Error;
-    console.error('Start chat error:', err);
+    console.error('Start chat error:', error);
     res.status(500).json({
       error: 'Failed to start chat session',
-      details: err.message
+      details: error.message
     });
   }
 });
@@ -222,7 +218,7 @@ app.post('/chat/:chatId/message', upload.array('files', 10), async (req, res) =>
   try {
     const { chatId } = req.params;
     const { prompt, model } = req.body;
-    const files = req.files as Express.Multer.File[];
+    const files = req.files;
 
     const chat = activeChats.get(chatId);
     if (!chat) {
@@ -251,11 +247,10 @@ app.post('/chat/:chatId/message', upload.array('files', 10), async (req, res) =>
       data: response
     });
   } catch (error) {
-    const err = error as Error;
-    console.error('Chat message error:', err);
+    console.error('Chat message error:', error);
 
     // Clean up files on error
-    const files = req.files as Express.Multer.File[];
+    const files = req.files;
     files?.forEach(file => {
       try {
         fs.unlinkSync(file.path);
@@ -266,7 +261,7 @@ app.post('/chat/:chatId/message', upload.array('files', 10), async (req, res) =>
 
     res.status(500).json({
       error: 'Failed to send chat message',
-      details: err.message
+      details: error.message
     });
   }
 });
@@ -286,11 +281,10 @@ app.delete('/chat/:chatId', (req, res) => {
       res.status(404).json({ error: 'Chat session not found' });
     }
   } catch (error) {
-    const err = error as Error;
-    console.error('End chat error:', err);
+    console.error('End chat error:', error);
     res.status(500).json({
       error: 'Failed to end chat session',
-      details: err.message
+      details: error.message
     });
   }
 });
@@ -306,7 +300,7 @@ app.get('/chats', (req, res) => {
 });
 
 // Error handling middleware
-app.use((error: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((error, req, res, next) => {
   console.error('Unhandled error:', error);
   res.status(500).json({
     error: 'Internal server error',

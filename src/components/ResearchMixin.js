@@ -1,12 +1,8 @@
-import { AxiosInstance } from 'axios';
-import { DeepResearchPlan } from '../types';
+const { AxiosInstance } = require('axios');
+const { DeepResearchPlan } = require('../types');
 
-export class ResearchMixin {
-  async startDeepResearch(
-    session: AxiosInstance,
-    query: string,
-    accessToken: string
-  ): Promise<DeepResearchPlan> {
+class ResearchMixin {
+  async startDeepResearch(session, query, accessToken) {
     try {
       const response = await session.post('https://gemini.google.com/_/BardChatUi/data/assistant.lamda.BardFrontendService/StartDeepResearch', {
         query,
@@ -15,15 +11,11 @@ export class ResearchMixin {
 
       return this.parseDeepResearchPlan(response.data);
     } catch (error) {
-      const err = error as Error;
-      throw new Error(`Failed to start deep research: ${err.message}`);
+      throw new Error(`Failed to start deep research: ${error.message}`);
     }
   }
 
-  async getDeepResearchResults(
-    session: AxiosInstance,
-    researchId: string
-  ): Promise<any> {
+  async getDeepResearchResults(session, researchId) {
     try {
       const response = await session.post('https://gemini.google.com/_/BardChatUi/data/assistant.lamda.BardFrontendService/GetDeepResearchResults', {
         researchId,
@@ -31,12 +23,12 @@ export class ResearchMixin {
 
       return response.data;
     } catch (error) {
-      const err = error as Error;
-      throw new Error(`Failed to get deep research results: ${err.message}`);
+
+      throw new Error(`Failed to get deep research results: ${error.message}`);
     }
   }
 
-  private parseDeepResearchPlan(data: any): DeepResearchPlan {
+  parseDeepResearchPlan(data) {
     // Simplified parsing
     return {
       query: data.query || '',
@@ -45,3 +37,7 @@ export class ResearchMixin {
     };
   }
 }
+
+module.exports = {
+  ResearchMixin,
+};

@@ -1,4 +1,4 @@
-import { GeminiClient } from './dist';
+const { GeminiClient } = require('./src');
 
 async function demo() {
   console.log('🚀 Gemini WebAPI Node.js Demo');
@@ -56,4 +56,4 @@ async function demo() {
 // Uncomment to run demo
 // demo().catch(console.error);
 
-export { demo };
+module.exports = { demo };

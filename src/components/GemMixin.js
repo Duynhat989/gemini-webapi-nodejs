@@ -1,15 +1,9 @@
-import { AxiosInstance } from 'axios';
+class GemMixin {
+  constructor() {
+    this._gems = new Map();
+  }
 
-export interface Gem {
-  id: string;
-  name: string;
-  description?: string;
-}
-
-export class GemMixin {
-  protected _gems: Map<string, Gem> = new Map();
-
-  async listGems(session: AxiosInstance): Promise<Gem[]> {
+  async listGems(session) {
     try {
       // Fetch available gems from Gemini
       const response = await session.get('https://gemini.google.com/gems');
@@ -20,17 +14,11 @@ export class GemMixin {
 
       return Array.from(this._gems.values());
     } catch (error) {
-      const err = error as Error;
-      throw new Error(`Failed to list gems: ${err.message}`);
+      throw new Error(`Failed to list gems: ${error.message}`);
     }
   }
 
-  async createGem(
-    session: AxiosInstance,
-    name: string,
-    description: string,
-    systemPrompt: string
-  ): Promise<Gem> {
+  async createGem(session, name, description, systemPrompt) {
     try {
       const response = await session.post('https://gemini.google.com/_/BardChatUi/data/assistant.lamda.BardFrontendService/CreateGem', {
         name,
@@ -43,16 +31,11 @@ export class GemMixin {
 
       return gem;
     } catch (error) {
-      const err = error as Error;
-      throw new Error(`Failed to create gem: ${err.message}`);
+      throw new Error(`Failed to create gem: ${error.message}`);
     }
   }
 
-  async updateGem(
-    session: AxiosInstance,
-    gemId: string,
-    updates: Partial<Pick<Gem, 'name' | 'description'>>
-  ): Promise<Gem> {
+  async updateGem(session, gemId, updates) {
     try {
       const response = await session.post('https://gemini.google.com/_/BardChatUi/data/assistant.lamda.BardFrontendService/UpdateGem', {
         gemId,
@@ -64,12 +47,11 @@ export class GemMixin {
 
       return gem;
     } catch (error) {
-      const err = error as Error;
-      throw new Error(`Failed to update gem: ${err.message}`);
+      throw new Error(`Failed to update gem: ${error.message}`);
     }
   }
 
-  async deleteGem(session: AxiosInstance, gemId: string): Promise<void> {
+  async deleteGem(session, gemId) {
     try {
       await session.post('https://gemini.google.com/_/BardChatUi/data/assistant.lamda.BardFrontendService/DeleteGem', {
         gemId,
@@ -77,18 +59,17 @@ export class GemMixin {
 
       this._gems.delete(gemId);
     } catch (error) {
-      const err = error as Error;
-      throw new Error(`Failed to delete gem: ${err.message}`);
+      throw new Error(`Failed to delete gem: ${error.message}`);
     }
   }
 
-  private parseGems(html: string): Gem[] {
-    const gems: Gem[] = [];
+  parseGems(html) {
+    const gems = [];
     // Simplified parsing - actual implementation would extract from HTML/JSON
     return gems;
   }
 
-  private parseGemResponse(data: any): Gem {
+  parseGemResponse(data) {
     // Simplified parsing
     return {
       id: data.id || '',
@@ -97,3 +78,7 @@ export class GemMixin {
     };
   }
 }
+
+module.exports = {
+  GemMixin,
+};

@@ -1,28 +1,32 @@
-import axios from 'axios';
-import FormData from 'form-data';
-import * as fs from 'fs';
-import * as path from 'path';
-import { lookup } from 'mime-types';
-import { v4 as uuidv4 } from 'uuid';
+const axios = require('axios');
+const FormData = require('form-data');
+const fs = require('fs');
+const path = require('path');
+const { lookup } = require('mime-types');
+const { v4: uuidv4 } = require('uuid');
 
-import { ENDPOINTS, HEADERS } from '../constants';
+const { ENDPOINTS, HEADERS } = require('../constants');
 
-export interface UploadResult {
-  fileId: string;
-  fileName: string;
-  mimeType: string;
-  size: number;
-}
+/**
+ * @typedef {Object} UploadResult
+ * @property {string} fileId
+ * @property {string} fileName
+ * @property {string} mimeType
+ * @property {number} size
+ */
 
-export async function uploadFile(
-  file: string | Buffer,
-  session: any,
-  pushId: string,
-  filename?: string
-): Promise<UploadResult> {
-  let fileBuffer: Buffer;
-  let fileName: string;
-  let mimeType: string;
+/**
+ * Upload a file to Google's server
+ * @param {string|Buffer} file - File path or buffer
+ * @param {any} session - Axios session
+ * @param {string} pushId - Push ID header
+ * @param {string} [filename] - Optional filename
+ * @returns {Promise<UploadResult>}
+ */
+async function uploadFile(file, session, pushId, filename) {
+  let fileBuffer;
+  let fileName;
+  let mimeType;
 
   if (typeof file === 'string') {
     // File path
@@ -63,7 +67,6 @@ export async function uploadFile(
 
     // Parse response to extract file ID
     const responseData = response.data;
-    // This is a simplified parsing - actual implementation would need to parse the response
     const fileId = extractFileId(responseData);
 
     return {
@@ -73,12 +76,11 @@ export async function uploadFile(
       size: fileBuffer.length,
     };
   } catch (error) {
-    const err = error as Error;
-    throw new Error(`File upload failed: ${err.message}`);
+    throw new Error(`File upload failed: ${error.message}`);
   }
 }
 
-function extractFileId(responseData: any): string {
+function extractFileId(responseData) {
   // Simplified - actual implementation would parse the response structure
   // This would typically be something like "/contrib_service/ttl_1d/1709764705i7wdlyx3mdzndme3a767pluckv4flj"
   if (typeof responseData === 'string' && responseData.includes('contrib_service')) {
@@ -87,3 +89,7 @@ function extractFileId(responseData: any): string {
   }
   return '';
 }
+
+module.exports = {
+  uploadFile,
+};
